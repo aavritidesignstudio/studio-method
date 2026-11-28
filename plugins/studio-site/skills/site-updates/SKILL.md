@@ -25,7 +25,9 @@ merged branches and agreed mockups behind them, and `docs/release/WHATS_NEW.md`.
 ## 2. Write the entry (same words in two places)
 - The site's updates data (shape in `references/updates-data.md`; page template in site-builder `references/updates-page/`) and `docs/release/WHATS_NEW.md`, which mirrors every entry.
 - **Real date only**: run `date` first. Several releases on one day share that date. Never a future date.
-- 2–4 word title; 3–6 items, each a short benefit (`lead`) plus one everyday sentence (`text`).
+- 2–4 word title; 3–6 items, each a short benefit (`lead`) plus one everyday sentence (`text`). Count the items
+  before committing and run the project's updates-data test, if it has one: a big release tempts you past six.
+  Example (Kissago): an 8-item entry reached production and failed the test a day later.
 - Plain words, benefit first, fictional names in examples, none of the project's banned words (check the
   playbook and project overrides; e.g. some projects never say "AI" up front), no internal terms (component names,
   ids, libraries).

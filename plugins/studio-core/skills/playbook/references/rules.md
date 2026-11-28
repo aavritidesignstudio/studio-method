@@ -314,7 +314,7 @@
 ### Don't drive the owner's browser unasked
 **Rule:** Don't open or drive the owner's real browser (browser-extension tools) for your own visual checks.
 **Why:** It acts in their signed-in browser; the owner rejected an unasked screenshot run.
-**How to apply:** Verify with headless screenshots (a helper with headless Chrome/Playwright or jsdom click-throughs), or hand the owner the local URL. Ask in one line if the real browser is truly needed.
+**How to apply:** Verify with headless screenshots (a helper with headless Chrome/Playwright or jsdom click-throughs), or hand the owner the local URL. Ask in one line if the real browser is truly needed. When the owner agrees, the window must be in front: a minimised or covered window makes screenshots time out and audio/video never play (anything waiting on media to end never happens). Ask once to bring it forward, and start media with a real click, since a script click does not count as a user gesture. Page reads through script still work while it is hidden. Example (Kissago): an end screen that opens when the last narration ends never appeared until the window was brought forward.
 
 ### Headless signed-in checks need a narrow allow rule
 **Rule:** When a headless check must sign in with a test account, the owner's approval passed on by the main session does not reach the permission check. Add one narrow allow rule for a single script path (`Bash(node <scratch>/shots.mjs*)` in the local settings file), run the script as a bare command (no `cd` prefix, no pipes), and let it read the test credentials from the env file without printing them.

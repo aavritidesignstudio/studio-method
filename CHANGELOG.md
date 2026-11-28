@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.21 · 2026-11-28
+- **studio-core 0.1.31 · playbook:** browser rule: an owner-approved browser must be in front (hidden window = screenshots time out, media never plays; start media with a real click).
+- **studio-site 0.2.1 · site-updates:** count entry items (3–6) and run the updates-data test before committing.
+
 ## 0.2.20 · 2026-11-27
 - **studio-site 0.2.0 · site-builder, site-updates:** a ready-to-copy updates page reference (`references/updates-page/`: Next.js timeline with sticky rail and phone chips, intro glide, batching, deep links, tokens-only theming, tests) and the owner rule that every `/updates` page is a 1:1 port of it; a backfill method (dates from the production branch, prod flags, major milestones only); site-updates aligned (WHATS_NEW mirror, verify by content).
 
