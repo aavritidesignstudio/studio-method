@@ -137,6 +137,16 @@
 **Why:** Example (WowTodo): the tester-journey run passed 21/21 with the fix and failed 10 checks on the old code, exactly the symptoms the owner saw, so the fix was proven, not guessed.
 **How to apply:** Run the real handlers against the LOCAL backend with demo accounts; inject the email sender as an in-memory mailbox (never a real provider) and read links/tokens from the captured mails. Then stash the fix (`git stash push -- <files>`), rerun, confirm the failures, and pop it back. Clean up every row and account the run made.
 
+### Auto-save never re-fires on its own failure
+**Rule:** An automatic save or retry must not trigger on a status that a failed save also leaves behind (for example "unsaved"). Make one automatic try per unsaved spell, then retry on a timer of 10–30 s, and reset only on success or a fresh edit.
+**Why:** Example (Kissago): an effect called save whenever the status was "unsaved" and not saving. One rejected request became an endless save/fail/render loop that froze the browser tab, and every other tab of the same site with it.
+**How to apply:** In React, guard the effect with a ref flag set before the call, and schedule the retry with a timeout that bumps a state tick. In review, look for any effect whose dependencies include a status its own action sets on failure.
+
+### Simulate one failure, never all
+**Rule:** When a browser test fakes a network failure (to check that an error stays put, a retry works and so on), fail exactly one request, then restore normal behaviour. Never override `fetch` or block a route for every request while you test.
+**Why:** Example (Kissago): rejecting every POST turned a retry bug into a renderer freeze that wedged Chrome and the browser extension, and the test session was lost.
+**How to apply:** Wrap `fetch` so it rejects once, then calls the original; restore it right after the step. Watch the network or console for repeated requests for 30–60 s after restoring.
+
 ## UI and product
 
 ### No native alerts
@@ -168,6 +178,7 @@
 **Rule:** Bottom sheets and dialogs lift with one neutral drop shadow and a strong border; the screen behind stays fully clear. No blur view, dark scrim or gradient band behind them. Every sheet pulls down to close from its handle or title (tap outside and Back also close; with the keyboard open the first pull only hides the keyboard).
 **Why:** Real Android blur stuttered on a mid-range phone, stacked blur strips looked stepped, and a scrim hides context.
 **How to apply:** Reuse the shared sheet/dialog components. If separation is weak in dark mode, adjust surface colour or border, not blur. Ask before touching existing cheap blur (chat bars, toasts).
+**Exception (web, wide screens):** if the owner asks for it, a web app's modal editors may dim the page with a light blur from the first wide breakpoint up (e.g. Tailwind `bg-black/60 sm:backdrop-blur-sm`), with the same backdrop on every dialog. Below that width (phones), dim only and never blur: the sheet covers most of the screen anyway. Example (Kissago): four creation dialogs had one dimmed and three clear, so they were given one shared backdrop of this kind. Record the owner's choice in project memory so later sessions don't strip it back to this rule.
 
 ### Crisp, smooth rendering on every device
 **Rule:** Curved edges are drawn smooth (no facets, steps or polygon corners), lines render crisp on phones too, and repeating mechanisms (iris blades, gear teeth) look identical from every side. In WebGL, never turn anti-aliasing off on phones or drop below the screen's pixel ratio (cap at 2) to save speed; shed shadows and effects first.

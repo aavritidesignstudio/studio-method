@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.22 · 2026-11-30
+- **studio-core 0.1.32 · playbook:** rules "Auto-save never re-fires on its own failure" and "Simulate one failure, never all"; "No backdrop blur or scrim" gains a web wide-screen exception (dim + light blur from the first wide breakpoint if the owner asks, phones dim only).
+
 ## 0.2.21 · 2026-11-28
 - **studio-core 0.1.31 · playbook:** browser rule: an owner-approved browser must be in front (hidden window = screenshots time out, media never plays; start media with a real click).
 - **studio-site 0.2.1 · site-updates:** count entry items (3–6) and run the updates-data test before committing.
