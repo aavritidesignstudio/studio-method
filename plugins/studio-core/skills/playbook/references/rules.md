@@ -392,3 +392,18 @@
 **Rule:** After moving exports between modules, a running Next.js (Turbopack) dev server can log `Export X doesn't exist in target module` once at startup. Check the imports, then stop the server, delete its dev dist folder and restart before treating it as a bug.
 **Why:** Example (Kissago): a refactor moved loaders to a server-only module; type-check and build passed, but the dev log showed the error until the cache folder was cleared.
 **How to apply:** Count errors in the server log after a clean restart and a page load that calls the moved code; zero means it was the cache.
+
+### Stage named paths; never `git commit -a`
+**Rule:** Commit by naming the files (`git add <paths>` or `git commit -- <paths>`). Never `git commit -a` or `git add -A` in a shared working tree.
+**Why:** Example (Kissago): a docs commit with `-a` swept in the locally modified `.claude/settings.local.json`; it had to be reset before the push. Helpers working in the same tree have their own uncommitted files too.
+**How to apply:** Check `git status --short` before each commit, stage only your own paths, and confirm with `git show --stat HEAD`.
+
+### Fast page-load reads go through GET routes, not server actions (Next.js)
+**Rule:** In Next.js, server actions from one browser tab run one at a time. Reads a page needs right after load (personal rails, a viewer's mode) go through GET route handlers (`app/api/.../route.ts`, `Cache-Control: private, no-store`), so they run in parallel and never queue behind other actions.
+**Why:** Example (Kissago): a signed-in viewer's rails fetched as an action waited behind other mount-time calls and kept the home page hidden ~4.5 s; two GET routes fired in parallel cut it to ~1.1 s.
+**How to apply:** Keep actions for writes and user-triggered work. For several reads at load, use GET routes fired together; mark any route returning personal data `private, no-store`.
+
+### The public front page is static; viewer data comes after paint (Next.js sites)
+**Rule:** Keep the landing page static or ISR, served from the CDN cache: no `cookies()`, `headers()`, `searchParams`, session reads or `force-dynamic` in its server render. Load per-viewer pieces (signed-in header, continue watching, saved items) on the client after first paint. Hold content back only for viewers who must see less (e.g. kids accounts), using a small cookie hint set once the viewer's mode is known; everyone else sees the cached page at once. Run the proxy/middleware only when a session cookie exists (matcher `has` on the cookie header) and put device rewrites in `next.config` rewrites.
+**Why:** Example (Kissago): a `force-dynamic` home answered in ~0.6 s on every visit; static ISR plus after-paint personal data brought it to ~0.2 s live, and phones got a cached vertical twin at half the bytes.
+**How to apply:** After any change to the home page, `next build` must still print it as static (`○`). Check the live `x-vercel-cache` header reads HIT/STALE. Keep the cached copy's expiry shorter than any signed URL it contains.

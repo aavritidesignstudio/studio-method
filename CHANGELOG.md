@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.23 · 2026-12-01
+- **studio-core 0.1.33 · playbook:** rules "Stage named paths; never `git commit -a`", "Fast page-load reads go through GET routes, not server actions (Next.js)" and "The public front page is static; viewer data comes after paint (Next.js sites)". IDEAS: web-perf-pass.
+
 ## 0.2.22 · 2026-11-30
 - **studio-core 0.1.32 · playbook:** rules "Auto-save never re-fires on its own failure" and "Simulate one failure, never all"; "No backdrop blur or scrim" gains a web wide-screen exception (dim + light blur from the first wide breakpoint if the owner asks, phones dim only).
 

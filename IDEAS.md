@@ -81,3 +81,4 @@ Build the next one with `forge`; lessons from real projects arrive through `harv
 | web-method | core | Variant of studio-start for web-only products (Next.js or Vite, no app) |
 | hooks | core | STARTED (0.1.14: session-start working-contract reminder). Optional hooks: session-start "due" reminders (repo clean, release notes), commit-message checks |
 | studio bundle | core | A `studio` plugin with only `dependencies` on the four packs, so one install brings them all (pattern proven in Scholar Method 0.1.1) |
+| web-perf-pass | site | Next.js counterpart to perf-pass: measure live TTFB, bytes and JS per route, cache the public shell, personal data after paint via GET routes, lazy dialogs preloaded on intent, proxy only with a session cookie, before/after table (from Kissago, 2026-12-01) |
