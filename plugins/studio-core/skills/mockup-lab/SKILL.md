@@ -139,6 +139,9 @@ When the user approves:
 - Mark the mockup **agreed** in the index, and write the agreed decisions at the top of the proposal column.
 - The mockup file becomes the spec. Brief the implementing helper with its path and the agreed decisions, and
   have the helper read the `COPY` object and the behaviours from it (this is how the People merge was built).
+- When the build comes back, tick off each agreed decision against the running app, one by one, before calling it
+  done; a helper's report is not proof. Example (Kissago): the agreed "Share from here: in the menu" came back as a
+  second button beside Share, and only the decision-by-decision check caught it.
 - Record in the project status doc: the mockup link, agreed, ready to build.
 - After the feature ships, set the status to **built**. If the user wants it on the website, the port keeps only
   the phone, drops the proposal column, and swaps in the site's styling.

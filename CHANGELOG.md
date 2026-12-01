@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.24 · 2026-12-01
+- **studio-core 0.1.34 · playbook:** "Backend MCP/CLI may point at the wrong project" gains an auth check (the project-URL tool proves nothing; "Unauthorized" across servers = one shared token died). **mockup-lab:** tick off each agreed decision against the running app when the build comes back.
+
 ## 0.2.23 · 2026-12-01
 - **studio-core 0.1.33 · playbook:** rules "Stage named paths; never `git commit -a`", "Fast page-load reads go through GET routes, not server actions (Next.js)" and "The public front page is static; viewer data comes after paint (Next.js sites)". IDEAS: web-perf-pass.
 
