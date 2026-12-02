@@ -10,7 +10,7 @@
   <img alt="Version" src="https://img.shields.io/badge/version-0.1.0-D97706">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-1C1917">
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin%20marketplace-B45309">
-  <img alt="4 packs, 21 skills, 1 agent" src="https://img.shields.io/badge/packs-4%20·%2021%20skills%20·%201%20agent-6B635D">
+  <img alt="4 packs, 22 skills, 1 agent" src="https://img.shields.io/badge/packs-4%20·%2022%20skills%20·%201%20agent-6B635D">
   <img alt="Stack" src="https://img.shields.io/badge/stack-Expo%20·%20Supabase%20·%20Vite%20·%20Vercel%20·%20Cloudflare-57534E">
 </p>
 
@@ -163,6 +163,7 @@ Install only what a project needs. Every skill works in any project; WowTodo app
 | **perf-pass** | Measure-first performance work with JS/UI-thread markers and a before/after table |
 | **release-ritual** | Play build (EAS quota, versionCode, AAB permission check) or OTA, release log, console review, then site updates and a product pulse |
 | **store-listing-kit** | Designed store screenshots (light + dark), feature graphic and listing copy, rendered from real captures, on one review page |
+| **play-console** | Operate Play Console for a release: drive the owner's Chrome or guide screen by screen, Managed publishing, listing and translations, Data safety, App content, one review submission |
 
 ### `studio-site` — the product website
 | Skill | What it does |
