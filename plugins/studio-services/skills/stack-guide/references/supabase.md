@@ -30,6 +30,7 @@ Seed a few local-only accounts (e.g. `meera.demo@example.com`, `riya.demo@exampl
   - functions that validate the user token themselves against `/auth/v1/user` (mixed user + cron endpoints).
   When you deploy, the config's `verify_jwt` applies; passing `--no-verify-jwt` on the command line is the equivalent for a one-off. Write the reason in a comment above each `false`.
 - Secrets: `supabase secrets set NAME=value` (the owner runs it, value never in chat), `supabase secrets list` shows digests only. Local secrets: `supabase/functions/.env`. Keep a names-only table in the env docs.
+- Service-role calls to REST from a function send the service key in BOTH `apikey` and `Authorization: Bearer`. Anon `apikey` + service Bearer returned 401 on cloud and silently broke a scheduled job (WowTodo). supabase-js `createClient(url, serviceKey)` does this for you; hand-written fetch helpers often do not.
 - Defaults should fail safe: a missing rollout flag means "off".
 
 ## Cron with Vault secrets
@@ -37,7 +38,7 @@ Scheduled functions use `pg_cron` + `pg_net` + Vault:
 1. Store the function URL and a random `cron_secret` in Vault (`vault.create_secret(...)`) on each project (local and cloud separately). Writing Vault secrets needs the owner's explicit go.
 2. The same secret is set as a function secret (`CRON_SECRET`).
 3. The migration schedules `cron.schedule('name', '<cron expr>', $$ select net.http_post(url := (select decrypted_secret from vault.decrypted_secrets where name='...'), headers := jsonb_build_object('x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name='cron_secret'))) $$)`. Make the migration skip scheduling with a NOTICE if the Vault secret is missing.
-4. Verify with a manual call (expect 200) and `select * from cron.job_run_details`.
+4. Verify with a manual call (expect 200). `cron.job_run_details` saying `succeeded` only means pg_net QUEUED the POST: read the reply in `net._http_response` (kept about 6 hours) and confirm the job wrote its rows (a run log or output table). Example (WowTodo): a weekly job showed 8 "succeeded" runs while every call returned 502 and nothing was ever written. Wrappers that swallow errors (`exception when others then return`) hide this, so check after the first scheduled run.
 
 ## Row-level security
 - RLS on for every table in `public`; policies per role. Anon key is public by design, RLS is the real control.

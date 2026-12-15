@@ -33,7 +33,7 @@
       "name": "studio-services",
       "source": "./plugins/studio-services",
       "description": "The services behind the app and site: Supabase (local and cloud, migrations, edge functions, auth), Cloudflare R2 and DNS, Vercel, Resend + Zoho email, Google sign-in, EAS, and an environment-variable wizard that keeps secrets out of chat.",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "displayName": "Studio Services · Supabase, Cloudflare, Vercel, email"
     }
   ]
