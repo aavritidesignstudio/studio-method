@@ -35,7 +35,7 @@
 ### Services record: one file lists every outside service
 **Rule:** Every project keeps `docs/project/services.json` as the single source of every external service: what it powers, the owning account and login method, plan or tier, secret NAMES and where each is stored (never values), dashboard URL, notes, limits and expiries, `checkBy` date, and `toConfirm` for anything unknown. A generated `docs/project/SERVICES.md` is the readable copy. Update both in the same commit as any change to a service, account, secret name or plan. Review at every release and every repo clean.
 **Why:** Without one list, nobody knows which account owns which service, what is on a free tier, or which key expires, until something breaks.
-**How to apply:** Edit the JSON, run the generator (`node scripts/services-md.mjs`), commit both. `--check` fails if the MD is stale, so CI or a build step can enforce it. Optional: an admin page that reads the JSON at build time and fails the build when the MD is stale. `studio-start` creates the files.
+**How to apply:** Edit the JSON, run the generator (`node scripts/services-md.mjs`), commit both. Never hand-edit the generated MD: a hand edit made the build check fail on every push. `--check` fails if the MD is stale, so CI or a build step can enforce it. Optional: an admin page that reads the JSON at build time and fails the build when the MD is stale. `studio-start` creates the files.
 
 ### Deploy map: read it before any push or deploy
 **Rule:** Every multi-part repo keeps `docs/project/DEPLOY_MAP.md`: for each folder, where it goes, the trigger (auto on push or a manual command) and how to verify; which branch is production; which CLI logins on this machine own which hosts. Read it before any push or deploy.
@@ -46,6 +46,11 @@
 **Rule:** After pushing a production branch, confirm each auto-deploying host shows the new deployment as Ready (for example `vercel ls <project>`) before telling the owner it is live. Then check a page once with a cache-busting query (`?v=<commit>`). No polling loops.
 **Why:** Example (a Vercel site): the site stayed a week old because every deploy was cancelled by a faulty skip rule, and nobody looked at the deployment list.
 **How to apply:** "Canceled" or "Error" on the newest Production row means it is not live: read why before saying anything else. Check the row is the deployment you just pushed (its age matches the push); right after a push the newest row can still be the previous Ready one while the new build is Queued.
+
+### Every push is a deploy event: green before, checked after
+**Rule:** Treat every push, on any branch, as a deploy event. Before pushing, run locally what the hosts will run (each host project's build command, any CI checks). After pushing, check every run that push started (preview builds of every host project, CI pipelines) once. If any run is red, stop pushing until the root cause is fixed. A failure email is never noise.
+**Why:** Example (a monorepo on GitLab + Vercel): five backup pushes to a work branch in about an hour each produced a failed pipeline email and a failed preview build. A hand-edited generated file broke a build check, and a pipeline nobody knew about failed on every push. The emails were called "noise" and the pushes went on. Repeated failing runs look like abuse to git and CI hosts and put the account at risk of rate limits or suspension.
+**How to apply:** The deploy map lists every run a push starts, previews and pipelines included, not only production. Push backups at most once or twice a day (check-out or release). Never push again "to see if it passes"; reproduce the failure locally first. Gotcha: a repo with no CI file can still run pipelines (a host default, group policies or a custom config path), so when failure emails arrive, find the source in the host's CI settings before the next push.
 
 ### Do not poll the live site
 **Rule:** After a push, do not curl the production site in a loop waiting for the new build.

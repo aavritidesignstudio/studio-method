@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.25 · 2026-12-16
+- **studio-core 0.1.35 · playbook:** rule "Every push is a deploy event: green before, checked after" (build locally first, check every preview and pipeline a push starts, red = stop pushing, failure emails are never noise, backup pushes 1-2 a day, hidden pipelines gotcha); services record: never hand-edit the generated MD.
+
 ## 0.2.24 · 2026-12-01
 - **studio-core 0.1.34 · playbook:** "Backend MCP/CLI may point at the wrong project" gains an auth check (the project-URL tool proves nothing; "Unauthorized" across servers = one shared token died). **mockup-lab:** tick off each agreed decision against the running app when the build comes back.
 
