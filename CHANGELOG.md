@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.26 · 2026-12-16
+- **studio-core 0.1.36 · playbook:** rule "Which branches deploy: ask once, freeze, change only with the owner"; **studio-start** asks the branch policy with the deploy map; DEPLOY_MAP template gains a frozen branch-policy line. **studio-services 0.2.4 · stack-guide vercel.md:** production-only branch gate for `ignoreCommand`.
+
 ## 0.2.25 · 2026-12-16
 - **studio-core 0.1.35 · playbook:** rule "Every push is a deploy event: green before, checked after" (build locally first, check every preview and pipeline a push starts, red = stop pushing, failure emails are never noise, backup pushes 1-2 a day, hidden pipelines gotcha); services record: never hand-edit the generated MD.
 

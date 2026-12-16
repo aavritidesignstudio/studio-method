@@ -69,7 +69,7 @@ Write the answers to `docs/project/DECISIONS.md` (dated) before scaffolding, and
   from, and the user pastes secrets into `.env` themselves.
 
 ### 2c. Services record and deploy map
-Ask once (default yes): "Keep a services record and a deploy map?" If yes, copy `templates/services.json` to `docs/project/services.json` and fill it from the chosen services (names only, mark unknowns `toConfirm`); copy `scripts/services-md.mjs` to the repo's `scripts/` and run it to write `SERVICES.md`; copy `templates/DEPLOY_MAP.md` to `docs/project/DEPLOY_MAP.md` and fill the rows.
+Ask once (default yes): "Keep a services record and a deploy map?" If yes, copy `templates/services.json` to `docs/project/services.json` and fill it from the chosen services (names only, mark unknowns `toConfirm`); copy `scripts/services-md.mjs` to the repo's `scripts/` and run it to write `SERVICES.md`; copy `templates/DEPLOY_MAP.md` to `docs/project/DEPLOY_MAP.md` and fill the rows. Then ask once which branches build or deploy (production branch only (Recommended) / plus work-branch previews / work branch as its own staging deploy), write it as the frozen branch policy in the deploy map, and set the host configs to match (playbook rule "Which branches deploy").
 
 ### 2d. Docs and rules (same as section 3d; `PROJECT_MAP.md` starts with the scaffold's layout)
 Then: first commit on `dev` ("Studio start: scaffold"), offer to create the remote (see `github-to-gitlab` for the
@@ -128,7 +128,7 @@ release flow, who deploys).
 Ask: "Keep a services record and a deploy map?" If yes, **inspect the codebase** before asking anything: manifests, `.env.example` and env reads in functions (names only), config files, CI and host configs (`vercel.json`, `eas.json`, backend config), docs and `git remote -v`.
 1. Draft `docs/project/services.json` from `templates/services.json`; copy `scripts/services-md.mjs` to `scripts/`, run it, and commit both.
 2. Ask the owner only what the code cannot say (which account owns each service, plan, renewal dates). Put every unknown in `toConfirm`; never guess.
-3. Draft `docs/project/DEPLOY_MAP.md` from `templates/DEPLOY_MAP.md`: folder, host, trigger, verify command, production branch, and which CLI login owns which host (check `whoami` with the binary you deploy with).
+3. Draft `docs/project/DEPLOY_MAP.md` from `templates/DEPLOY_MAP.md`: folder, host, trigger, verify command, production branch, and which CLI login owns which host (check `whoami` with the binary you deploy with). Ask once which branches build or deploy (production only (Recommended) / plus work-branch previews / work branch as staging), keep what the host configs already do if the owner says so, and record it as the frozen branch policy.
 
 ### 3e. Docs and rules (create only what's missing; never overwrite)
 - `docs/project/CURRENT_STATE.md` (status: summary, working, open/broken, next), `HANDOFF.md`,

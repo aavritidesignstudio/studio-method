@@ -5,6 +5,7 @@ One repo, several parts. Read this before pushing or deploying. Checked <date>.
 ## The repo
 - Code home: <host / path> (remote `origin`). Push only there. <mirrors, if any: backup only, nothing deploys from them>
 - Branches: work on `dev` (or a branch from `dev`); only `dev` merges into `main`. **`main` = production** for <which parts>.
+- **Branch policy (frozen <date>, owner):** <main only | main + dev previews | main + dev staging deploy>. Change only with the owner's OK; update this line and the host configs together.
 
 ## Folder -> where it goes -> how
 
