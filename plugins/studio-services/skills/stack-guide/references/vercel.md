@@ -32,4 +32,4 @@
 
 ## CLI logins
 A globally installed `vercel` and `npx vercel@latest` can keep separate logins. Run `whoami` with the same binary you deploy with, and record which one owns the projects in `DEPLOY_MAP.md`.
-After a push, check `vercel ls <project>`: newest Production must be Ready (see the playbook rule "Pushed is not deployed").
+After a push, check `vercel ls <project>`: newest Production must be Ready (see the playbook rule "Pushed is not deployed"). `vercel ls` prints its table on stderr: use `vercel ls <project> 2>&1 | grep ...` in any check or wait loop. With `2>/dev/null` the loop sees nothing and exits as if the build were done.

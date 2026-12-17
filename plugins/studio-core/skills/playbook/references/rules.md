@@ -95,7 +95,7 @@
 ### Secrets stay out of chat and the repo
 **Rule:** Env var names yes, values never. The user pastes secrets into `.env` themselves. Never echo a secret in chat, commit a filled `.env`, or put one in a docs file. Anything prefixed `EXPO_PUBLIC_` (or `VITE_`) is inlined into a public bundle: only public-by-design values go there.
 **Why:** Leaked keys cost money and require rotation; one temp folder holding a DB password was one `git add` from a public repo.
-**How to apply:** Check `.gitignore` covers `.env*`, the backend CLI's temp dir and build output. Use `secrets list` style commands that print digests only.
+**How to apply:** Check `.gitignore` covers `.env*`, the backend CLI's temp dir and build output. Use `secrets list` style commands that print digests only. When the owner pastes a secret into an env file, remind them to click away afterwards: an editor selection (e.g. VS Code with the Claude extension) is sent into the chat with the next message. Example (WowTodo): a freshly generated HMAC pepper reached the chat this way while the line was still selected.
 
 ### Cloud secrets: paste in the dashboard, never through a Windows shell
 **Rule:** On Windows, the owner sets backend secrets (webhook signing secrets, API keys) in the provider's dashboard (e.g. Supabase → Edge Functions → Secrets), not with `npx … secrets set` in PowerShell. Never hand over commands with `<placeholder>` text to fill in.

@@ -55,3 +55,4 @@ Then run `product-pulse` (studio-core) with what shipped as the trigger; it stay
 - Plugin flags act app-wide; Play infers hardware requirements from permissions; neither shows in tsc, tests or a dev build with a stale `android/`.
 - iOS: untested recorder/image settings must be verified on a real iPhone before any iOS release.
 - Future-dated notes destroy trust: `date` first.
+- One secret, two runtimes: if the same secret keys a hash or HMAC in the database (e.g. a Vault secret read by SQL) and in server functions (an env secret), hash one fixed test input on both sides after setting it and compare before turning the feature on. Matching digests of the secret alone do not prove the input normalisation agrees.

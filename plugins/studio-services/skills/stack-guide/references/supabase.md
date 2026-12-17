@@ -6,6 +6,7 @@
 - Config changes (new auth provider, new function entry) need `supabase stop && supabase start`; `start` alone does not re-read them. A stale function bundle looks like "my change had no effect": add a new field to the response to prove the code is live.
 - After a stop, the first `start` sometimes fails with a container name conflict (vector); run it again.
 - Local anon/service keys are fixed demo values printed by `supabase status`; they are the same for every local stack. Local `EXPO_PUBLIC_SUPABASE_URL`: `http://127.0.0.1:<api-port>` with `adb reverse tcp:<port> tcp:<port>` on emulator and phone (Google OAuth rejects private IPs like 10.0.2.2).
+- **Run the project's pinned CLI** (`npx supabase`, from the dev dependency), never `npx supabase@latest`, for releases. A new major can refuse the existing `config.toml` on every command, linked ones too. Example (WowTodo): CLI 3.x rejected `[inbucket]` (renamed `local_smtp`) mid-release; 2.x pushed fine. Upgrade the CLI and the config together, as their own change.
 - Disable services you do not use (e.g. `[storage] enabled = false`) if a container fails against the pinned CLI.
 - Reclaiming Docker disk: prune old images (`docker image prune -a --filter "until=504h"`), `fstrim` in the WSL distro, then compact the VHDX; compact without fstrim does nothing.
 
