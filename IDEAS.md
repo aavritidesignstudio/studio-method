@@ -60,6 +60,7 @@ Build the next one with `forge`; lessons from real projects arrive through `harv
 | ✅ store-listing-kit | app | Designed screenshots (light + dark), feature graphic, listing copy, review page with downloads |
 | ✅ release-ritual | app | Play build or OTA, AAB permission check, release log, What's new, website update entry |
 | play-console-setup | app | Create the app, content rating, target audience, Data safety, app access for reviewers, closed testing (current tester and day rules), production rollout |
+| closed-test-kit | app/site | A reusable closed-test program behind one switch: waitlist with questions, pick, invite by email, store address by link, added, installed (found by itself), feedback and an end survey, plus timed follow-ups with safety limits. Proven in WowTodo (its admin still holds the working version) |
 | app-store-release | app | iOS: certificates via EAS, TestFlight, App Store Connect listing and review notes |
 
 ## 7. Run and grow

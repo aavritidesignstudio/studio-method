@@ -423,3 +423,18 @@
 **Rule:** Keep the landing page static or ISR, served from the CDN cache: no `cookies()`, `headers()`, `searchParams`, session reads or `force-dynamic` in its server render. Load per-viewer pieces (signed-in header, continue watching, saved items) on the client after first paint. Hold content back only for viewers who must see less (e.g. kids accounts), using a small cookie hint set once the viewer's mode is known; everyone else sees the cached page at once. Run the proxy/middleware only when a session cookie exists (matcher `has` on the cookie header) and put device rewrites in `next.config` rewrites.
 **Why:** Example (Kissago): a `force-dynamic` home answered in ~0.6 s on every visit; static ISR plus after-paint personal data brought it to ~0.2 s live, and phones got a cached vertical twin at half the bytes.
 **How to apply:** After any change to the home page, `next build` must still print it as static (`○`). Check the live `x-vercel-cache` header reads HIT/STALE. Keep the cached copy's expiry shorter than any signed URL it contains.
+
+### Retire a feature behind one switch the server obeys too
+**Rule:** When a finished program or feature is no longer used but may return, put it behind one switch, off by default. The switch hides every screen, button and preset text, and the server refuses its actions and skips its automatic sends. Keep the data and the settings; a missing switch row means off.
+**Why:** Example (WowTodo): after the public launch the tester tools still filled the admin and an automatic tester reminder was still on. Deleting them would have lost a flow worth reusing; hiding only the buttons would have left the emails running.
+**How to apply:** Gate once in shared server code (the scheduler and "send now" alike) and read the switch from one place in the UI. Never edit the feature's own settings, so switching back restores them. Test off, missing row and on; remove the gate once to see a test fail. Search the UI for leftover wording while it is off.
+
+### Confirm email on, even with Google-only sign-in (Supabase)
+**Rule:** Before launch, turn on Supabase Authentication → Sign In / Providers → "Confirm email", even when the app only shows Google. The email provider stays open on the server unless it is turned off.
+**Why:** Example (WowTodo): the app had one Google button, yet anyone calling the API could create an email and password account for an address that was not theirs, accepted without a check.
+**How to apply:** Read the public `/auth/v1/settings` endpoint: `email: true` with `mailer_autoconfirm: true` is the open door. Google users never see a confirmation. If no account uses a password, turn the email provider off instead; check admin logins first, and that existing password accounts are already confirmed.
+
+### A list limit above the server's row cap is cut silently (Supabase)
+**Rule:** Supabase's API returns at most its max rows setting (1,000 by default) whatever `limit` asks for, with no error. Read bigger lists in pages, ordered by a unique column.
+**Why:** Example (WowTodo): admin code asked for 5,000 to 50,000 rows in many places; past 1,000 people, lists, counts and send audiences would have been quietly short.
+**How to apply:** Page once in the shared read helper (`limit` + `offset` until a short page), give every such read an `order` on a unique key, and include functions that return rows. Search for `limit=` values above the cap.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.29 · 2026-12-24
+- **studio-core 0.1.39 · playbook:** rules "Retire a feature behind one switch the server obeys too", "Confirm email on, even with Google-only sign-in (Supabase)" and "A list limit above the server's row cap is cut silently (Supabase)".
+- **IDEAS:** closed-test-kit.
+
 ## 0.2.28 · 2026-12-24
 - **studio-app 0.2.2 · device-qa:** "A crash stops the test" (crash log read after every step, first crash reported at once, count in every status update), a known Reanimated entering-animation crash on Android, and what to do when adb hangs.
 - **studio-core 0.1.38 · playbook:** rule "Compare like with like when hunting a bug".
