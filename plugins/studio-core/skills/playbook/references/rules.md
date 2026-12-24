@@ -158,6 +158,11 @@
 **Why:** Example (Kissago): rejecting every POST turned a retry bug into a renderer freeze that wedged Chrome and the browser extension, and the test session was lost.
 **How to apply:** Wrap `fetch` so it rejects once, then calls the original; restore it right after the step. Watch the network or console for repeated requests for 30–60 s after restoring.
 
+### Compare like with like when hunting a bug
+**Rule:** Name a cause only after four steps: reproduce the bug first, compare cases that differ in ONE thing, remove the suspect, then repeat enough times that a clean run could not be luck.
+**Why:** Example (WowTodo): a crash was reported as "only repeating tasks". Every repeating test task also had a time and no one-off task did; the real cause was an animation drawn only on tasks with a time. A timed one-off task settled it.
+**How to apply:** List everything that differs between the failing and the passing case before naming a cause; if it is more than one thing, seed a case that separates them. Record counts as x of n for each condition, including the unchanged code on the same day. For a bug that hits about half the time, 10 to 15 clean runs after the fix; for a rarer one, more. A run where the screen never opened is void, not a pass.
+
 ## UI and product
 
 ### No native alerts

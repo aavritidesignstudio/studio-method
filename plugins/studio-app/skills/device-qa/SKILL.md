@@ -40,6 +40,15 @@ Run it before EVERY tap, keyevent or text. Not the app -> stop and report. No fi
 
 **Web pages on the phone** (site, admin panel): `adb reverse tcp:<port> tcp:<port>`, open with `am start -a android.intent.action.VIEW -d http://localhost:<port>/… com.android.chrome`, and check focus for `com.android.chrome` instead of the app. Chrome's password-manager sheet can swallow the first tap on a login field: dismiss it with Back, tap again, and never pick one of the owner's saved passwords; decline "Save password".
 
+## 5a. A crash stops the test
+- Clear nothing; note the count at the start, then read the phone's crash log after every step: `adb -s <serial> logcat -d -b crash | grep -c "Process: <package>"`. A dev build that crashes just drops to the home screen, so screenshots alone miss it.
+- **First crash: stop, save the full log to its own file, and report it at once** with the step, the count and the exception. Never retry past it, add "open again if it crashed" loops, or keep it for the final report. Finding its cause comes before the remaining checks.
+- Whoever oversees the test includes the crash count in every status update; "still running, no blocker" needs that number behind it. Example (WowTodo): a crash seen in the first minutes was worked around for almost two hours, 20 times, before anyone looked for its cause.
+- **Known crash (React Native 0.81 + Reanimated 4.1, Android, New Architecture, dev build):** `NullPointerException ... View.mViewFlags on a null object reference` in `ViewGroup.dispatchGetDisplayList` or `dispatchDraw` when a screen opens. Trigger found: an `entering` animation on a small keyed element (`<Animated.View key={value} entering={FadeInRight}>`) that mounts while the screen itself is opening. Removing that wrapper took it from 6 crashes in 15 opens to 0 in 26. The trace names no app code, so search the screen for `entering=`, `exiting=` and `layout=` first.
+
+## 5b. The phone stops answering
+If `adb devices` hangs: put a timeout on every adb call, stop only the hung adb commands you started, and check the phone is still listed over USB. Restart the adb server (or replug) only with the owner's OK if you did not start it, because other tools may be using it. A hang can strand the phone in test settings: say straight away which ones (Do Not Disturb silences real calls), and once it answers, restore them and read each value back before reporting.
+
 ## 6. Keyboard-open test (every input, every pass)
 For every screen/sheet/dialog touched: tap each text input, screenshot with the keyboard open, confirm the focused input AND its action button (Save/Send/Add) are visible above the keyboard. Re-test after ANY change to the screen, even non-keyboard changes. A pass without these screenshots is not done.
 

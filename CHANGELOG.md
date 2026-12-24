@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.28 · 2026-12-24
+- **studio-app 0.2.2 · device-qa:** "A crash stops the test" (crash log read after every step, first crash reported at once, count in every status update), a known Reanimated entering-animation crash on Android, and what to do when adb hangs.
+- **studio-core 0.1.38 · playbook:** rule "Compare like with like when hunting a bug".
+
 ## 0.2.26 · 2026-12-16
 - **studio-core 0.1.36 · playbook:** rule "Which branches deploy: ask once, freeze, change only with the owner"; **studio-start** asks the branch policy with the deploy map; DEPLOY_MAP template gains a frozen branch-policy line. **studio-services 0.2.4 · stack-guide vercel.md:** production-only branch gate for `ignoreCommand`.
 
