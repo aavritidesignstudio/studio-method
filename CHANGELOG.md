@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.31 · 2026-12-26
+- **studio-site 0.3.0 · new skill guided-demo:** a spoken guided tour built into a product (practice copy, look around then one real job), performed live and recorded as a captioned tutorial video; `record-demo.mjs` records from a hidden Chrome, silent on the speakers, and checks the file.
+
 ## 0.2.30 · 2026-12-25
 - **studio-core 0.1.40 · playbook:** rules "Split code loads itself in the background, and any wait is visible" and "A late-loaded dialog needs its own loading state (Next.js)".
 

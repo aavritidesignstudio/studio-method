@@ -46,6 +46,7 @@ Build the next one with `forge`; lessons from real projects arrive through `harv
 ## 5. Website live
 | Skill | Pack | What it does |
 |---|---|---|
+| ✅ guided-demo | site | Spoken guided tour inside a built product, performed live and recorded as a tutorial video (onboarding; product-film stays the marketing film) |
 | ✅ site-builder | site | Story-led home, live demos from mockups, updates page, waitlist, Vercel deploy |
 | seo | site | Titles and descriptions, Open Graph images, sitemap, robots, structured data (SoftwareApplication, FAQ), Search Console + Bing Webmaster (Bing feeds ChatGPT and Copilot search), Core Web Vitals, internal links, per-language pages, `llms.txt` for AI answers, JSON-LD Organization with `sameAs` (LinkedIn, Instagram) so search engines stop mixing the brand up with look-alike names, old CMS links removed with Search Console Removals |
 | presence-kit | site | The studio's profiles outside the site: LinkedIn company page and Google Business Profile with paste-ready copy that reuses the site's own lines, plus brand images rendered from site assets (square logo 800 px, LinkedIn cover 1128x191 at 2x, JPG work samples). From Aavriti, 2026-11 |

@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Plant diary (sample)</title>
+<style>
+  body { font: 28px system-ui; margin: 80px; background: #101418; color: #eee }
+  input, button { font: inherit; padding: 12px 20px; border-radius: 8px; border: 1px solid #555 }
+  button { background: #047857; color: #fff }
+  #working { color: #f59e0b }
+</style>
+<h1>Plant diary</h1>
+<p>A made-up page for trying the recorder.</p>
+<input id="name" placeholder="Plant name" aria-label="Plant name">
+<button id="add">Add plant</button>
+<p id="working" hidden>Saving…</p>
+<ul id="list"></ul>
+<script>
+  add.onclick = () => {
+    const value = document.getElementById('name').value.trim();
+    if (!value) return;
+    working.hidden = false;
+    setTimeout(() => {
+      working.hidden = true;
+      list.append(Object.assign(document.createElement('li'), { textContent: value }));
+    }, 3000);
+  };
+</script>

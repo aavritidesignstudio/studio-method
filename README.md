@@ -10,7 +10,7 @@
   <img alt="Version" src="https://img.shields.io/badge/version-0.1.0-D97706">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-1C1917">
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin%20marketplace-B45309">
-  <img alt="4 packs, 22 skills, 1 agent" src="https://img.shields.io/badge/packs-4%20·%2022%20skills%20·%201%20agent-6B635D">
+  <img alt="4 packs, 23 skills, 1 agent" src="https://img.shields.io/badge/packs-4%20·%2023%20skills%20·%201%20agent-6B635D">
   <img alt="Stack" src="https://img.shields.io/badge/stack-Expo%20·%20Supabase%20·%20Vite%20·%20Vercel%20·%20Cloudflare-57534E">
 </p>
 
@@ -51,6 +51,7 @@ on Vercel — and every rule in it exists because something went wrong once. For
 | **Fix "it feels slow"** | measures first, splits the cost, fixes the real cause, measures again and reports a before/after table |
 | **Ship the app** | Play builds and OTA updates with an AAB permission check, a release log, plain-words What's new and store notes |
 | **Look premium in the store** | renders designed screenshots (light and dark) and a feature graphic from real captures, plus paste-ready listing copy, on one review page with downloads |
+| **Onboard new users** | builds a spoken guided tour into the product, performs it, and records it as a captioned tutorial video |
 | **Keep the website true** | after every release, writes the updates entry, finds stale pages, screenshots and demos, and ships with your next approved push |
 | **Know what to build next** | a senior product-lead agent offers at most three grounded suggestions after a release — and remembers what you declined |
 | **Never lose context** | `check out` writes the handoff; `catch up` resumes from it in seconds, in a fresh session |
@@ -170,6 +171,7 @@ Install only what a project needs. Every skill works in any project; WowTodo app
 |---|---|
 | **site-builder** | Story-led marketing site (Vite, React, Tailwind, GSAP): chapters, live demos from mockups, updates page, waitlist, SEO, Vercel |
 | **site-updates** | After every release or deploy: updates entry, What's new, stale pages and screenshots found and refreshed, optional announcement |
+| **guided-demo** | A spoken guided tour inside what you built (practice copy, look around then one real job), performed live and recorded as a tutorial video with cursor, voice and captions |
 
 ### `studio-services` — the services behind it
 | Skill | What it does |
