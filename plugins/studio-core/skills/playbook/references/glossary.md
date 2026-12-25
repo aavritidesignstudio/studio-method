@@ -11,6 +11,7 @@
 | **harvest** / "add this to the method" | Run `harvest`: offer this session's lessons to the Studio Method repo; the owner approves each one. |
 | **forge** / "make this a skill" | Run `forge`: build or improve a skill in the Studio Method repo, validate, version, commit, ask before push. |
 | **update the website** / "site updates" / "announce this release" | Run `site-updates`: updates-page entry and What's new in plain words (real date), find stale pages/screenshots/demos, build check, ship with the next approved push, optional announcement draft. |
+| **social accounts** / "set up our channels" / "which channels do we have" | Run `social-accounts` from the Studio Social plugin: look in the owner's browser, propose names once, then set the channels up to the end. The owner types passwords, codes and dates of birth. Plugin not installed: say so and offer to add it. |
 | **product pulse** / "what next?" / "any product ideas?" | Run `product-pulse`: the product-lead agent returns at most three grounded suggestions; logged in `docs/product/SUGGESTIONS.md`; declined ideas never come back. |
 | **go** / "go ahead" / "yes do all three" | Explicit permission for exactly the steps just listed (push, deploy, OTA, migration). Run them without re-asking. Anything not listed still needs a question. |
 | **agreed** (about a mockup or plan) | The design is locked as the spec. Record it in the mockups README or decision log with the date, then build exactly that. |

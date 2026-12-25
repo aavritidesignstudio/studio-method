@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.33 · 2026-12-26
+- **studio-core 0.1.41 · playbook glossary:** "social accounts" runs the `social-accounts` skill of the sibling Studio Social plugin (0.0.9).
+
 ## 0.2.32 · 2026-12-26
 - **studio-site 0.3.1 · guided-demo:** lessons from the first real film: `--scale` for readable text, `drag`, `do` and `setup`, how to film a tour built into a product, and a check of the film against the real page at every step (a first take had good numbers and a garbled picture).
 
