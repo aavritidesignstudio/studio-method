@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Records a spoken, cursor-led demo of a web page from a hidden Chrome, then checks the file.
 //   node record-demo.mjs <url-or-html-file> <steps.mjs|steps.json> [--out demo.mp4] [--size 1920x1080]
-//        [--voice <dir>] [--project <dir with playwright>] [--aloud]
+//        [--scale 1.25] [--voice <dir>] [--project <dir with playwright>] [--aloud]
+// --scale makes everything on the page bigger, so text is easy to read; the file keeps its --size.
 // Silent on the speakers unless --aloud: the sound goes into the file only.
 // Writes: the mp4, .srt and .vtt captions, .poster.png, .frames/step-NN.png. Prints a JSON report.
 import { createHash } from 'node:crypto';
@@ -13,7 +14,7 @@ import { parseArgs } from 'node:util';
 
 const { values: opt, positionals } = parseArgs({
   allowPositionals: true,
-  options: { out: { type: 'string', default: 'demo.mp4' }, size: { type: 'string', default: '1920x1080' }, voice: { type: 'string' }, project: { type: 'string', default: '.' }, aloud: { type: 'boolean', default: false } },
+  options: { out: { type: 'string', default: 'demo.mp4' }, size: { type: 'string', default: '1920x1080' }, scale: { type: 'string', default: '1' }, voice: { type: 'string' }, project: { type: 'string', default: '.' }, aloud: { type: 'boolean', default: false } },
 });
 const fail = (message) => { console.error(message); process.exit(2); };
 if (positionals.length !== 2) fail('Usage: record-demo.mjs <url-or-html-file> <steps.mjs|steps.json> [--out f.mp4] [--size WxH] [--voice dir] [--project dir] [--aloud]');
@@ -29,10 +30,16 @@ function playwright() {
   return fail(`Playwright was not found from ${path.resolve(opt.project)}. In that project run "npm i -D playwright", or pass --project <dir>. Google Chrome must also be installed.`);
 }
 
+const scale = Number(opt.scale);
+if (!(scale >= 1 && scale <= 3)) fail(`Bad --scale "${opt.scale}", expected 1 to 3.`);
+// The page is laid out at this size and drawn at --size.
+const view = { width: Math.round(width / scale), height: Math.round(height / scale) };
+
 const stepsFile = path.resolve(stepsPath);
-const steps = stepsFile.endsWith('.json')
-  ? JSON.parse(fs.readFileSync(stepsFile, 'utf8'))
-  : (await import(pathToFileURL(stepsFile))).default;
+// A .mjs file may also export `setup(page)`, which runs before the recording starts.
+const { default: steps, setup } = stepsFile.endsWith('.json')
+  ? { default: JSON.parse(fs.readFileSync(stepsFile, 'utf8')) }
+  : await import(pathToFileURL(stepsFile));
 if (!Array.isArray(steps) || !steps.length) fail('The steps file must hold a non-empty array (default export for .mjs).');
 
 const MIME = { '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg', '.wav': 'audio/wav' };
@@ -49,7 +56,7 @@ function voiceOf(step, n) {
 }
 // Everything that can be checked is checked before the browser opens.
 const voices = steps.map((step, i) => {
-  if ((step.click || step.type !== undefined) && !step.at) fail(`Step ${i + 1}: click and type need "at".`);
+  if ((step.click || step.drag || step.type !== undefined) && !step.at) fail(`Step ${i + 1}: click, drag and type need "at".`);
   return voiceOf(step, i + 1);
 });
 
@@ -109,15 +116,29 @@ const browser = await chromium.launch({
   channel: 'chrome', // the bundled Chromium has no H.264
   headless: true,
   ignoreDefaultArgs: ['--mute-audio'],
-  args: [`--auto-select-tab-capture-source-by-title=${TARGET}`, '--autoplay-policy=no-user-gesture-required', `--window-size=${width},${height}`],
+  args: [`--auto-select-tab-capture-source-by-title=${TARGET}`, '--autoplay-policy=no-user-gesture-required', `--window-size=${view.width},${view.height}`, `--force-device-scale-factor=${width / view.width}`],
 }).catch((e) => fail(`Google Chrome could not be started: ${e.message.split('\n')[0]}`));
 
 const captions = [];
 try {
-  const context = await browser.newContext({ viewport: { width, height }, bypassCSP: true });
+  const context = await browser.newContext({ viewport: null, bypassCSP: true });
   await context.addInitScript(inPage);
   const page = await context.newPage();
+  // An emulated page size is captured without --scale, so the real window is made to fit instead.
+  const cdp = await context.newCDPSession(page);
+  const { windowId } = await cdp.send('Browser.getWindowForTarget');
+  // Windows rounds a scaled window by a pixel or two, so measure and correct.
+  const bounds = { ...view };
+  for (let k = 0; k < 8; k++) {
+    await cdp.send('Browser.setWindowBounds', { windowId, bounds });
+    await page.waitForTimeout(200);
+    const inner = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
+    if (inner.width === view.width && inner.height === view.height) break;
+    bounds.width += view.width - inner.width;
+    bounds.height += view.height - inner.height;
+  }
   await page.goto(fs.existsSync(start) ? pathToFileURL(path.resolve(start)).href : start);
+  await setup?.(page);
 
   // The recorder lives in its own tab, so the demo tab may navigate freely.
   const recorder = await context.newPage();
@@ -158,7 +179,7 @@ try {
   const t0 = Date.now();
   let paused = 0;
   const clock = () => (Date.now() - t0 - paused) / 1000;
-  let pointer = { x: width / 2, y: height / 2 };
+  let pointer = { x: view.width / 2, y: view.height / 2 };
   await page.evaluate((p) => window.__demo.place(p.x, p.y), pointer);
   await page.waitForTimeout(500);
 
@@ -192,7 +213,20 @@ try {
         await page.locator(step.at).first().click();
       }
       if (step.type !== undefined) await page.locator(step.at).first().pressSequentially(step.type, { delay: 65 });
+      if (step.drag) {
+        const to = { x: pointer.x + step.drag[0], y: pointer.y + step.drag[1] };
+        await page.mouse.down();
+        const drawn = page.evaluate((a) => window.__demo.glide(a.from, a.to, 900), { from: pointer, to });
+        for (let k = 1; k <= 30; k++) {
+          await page.mouse.move(pointer.x + (step.drag[0] * k) / 30, pointer.y + (step.drag[1] * k) / 30);
+          await page.waitForTimeout(25);
+        }
+        await drawn;
+        await page.mouse.up();
+        pointer = to;
+      }
       if (step.press) await page.keyboard.press(step.press);
+      if (step.do) await step.do(page);
       if (step.waitFor) {
         const began = Date.now();
         if (step.cut) await recorder.evaluate(() => window.rec.pause());
@@ -200,7 +234,8 @@ try {
         if (step.cut) { await recorder.evaluate(() => window.rec.resume()); paused += Date.now() - began; }
       }
       await page.waitForTimeout(step.hold ?? 800);
-      captions.push({ from, to: clock(), say: step.say, title: step.title });
+      const to = clock();
+      captions.push({ from, to, say: step.say, title: step.title, screen: (await page.screenshot({ type: 'jpeg', quality: 70 })).toString('base64') });
     } catch (e) {
       throw new Error(`Step ${n}${step.title ? ` (${step.title})` : ''}: ${e.message.split('\n')[0]}`);
     }
@@ -292,16 +327,31 @@ async function report(context) {
   const frames = `${base}.frames`;
   fs.rmSync(frames, { recursive: true, force: true });
   fs.mkdirSync(frames);
+  const garbled = [];
   for (const [i, c] of captions.entries()) {
-    const png = await viewer.evaluate(async (at) => {
+    const { png, off } = await viewer.evaluate(async ({ at, screen }) => {
       const video = document.querySelector('video');
       await new Promise((r) => { video.onseeked = r; video.currentTime = at; });
       const canvas = document.createElement('canvas');
       canvas.width = video.videoWidth;
       canvas.height = video.videoHeight;
       canvas.getContext('2d').drawImage(video, 0, 0);
-      return canvas.toDataURL('image/png').split(',')[1];
-    }, Math.max(0, Math.min(c.to, m.seconds) - 0.3));
+      // The film against a picture of the real page: the share of small squares that differ clearly.
+      const page = new Image();
+      page.src = `data:image/jpeg;base64,${screen}`;
+      await page.decode();
+      const squares = (source) => {
+        const small = new OffscreenCanvas(48, 27).getContext('2d');
+        small.imageSmoothingQuality = 'high';
+        small.drawImage(source, 0, 0, 48, 27);
+        return small.getImageData(0, 0, 48, 27).data;
+      };
+      const [a, b] = [squares(canvas), squares(page)];
+      let off = 0;
+      for (let k = 0; k < a.length; k += 4) if (Math.max(...[0, 1, 2].map((j) => Math.abs(a[k + j] - b[k + j]))) > 24) off++;
+      return { png: canvas.toDataURL('image/png').split(',')[1], off: off / (a.length / 4) };
+    }, { at: Math.max(0, Math.min(c.to, m.seconds) - 0.1), screen: c.screen });
+    garbled.push(+off.toFixed(2));
     fs.writeFileSync(path.join(frames, `step-${String(i + 1).padStart(2, '0')}.png`), Buffer.from(png, 'base64'));
   }
   fs.copyFileSync(path.join(frames, 'step-01.png'), `${base}.poster.png`);
@@ -311,9 +361,10 @@ async function report(context) {
   if (m.width !== width || m.height !== height) warnings.push(`Picture is ${m.width}x${m.height}, asked for ${width}x${height}.`);
   if (fps < 15) warnings.push('Under 15 frames a second: close heavy programs and record again, or lower --size.');
   if (voices.some(Boolean) && peak < 0.02) warnings.push('The sound is silent or nearly silent.');
+  garbled.forEach((g, i) => { if (g > 0.5) warnings.push(`Step ${i + 1}: the film does not look like the page. Open its frame.`); });
   if (m.seconds < captions.at(-1).to - 1.5) warnings.push('The video is shorter than the steps took.');
   console.log(JSON.stringify({
-    video: out, seconds: +m.seconds.toFixed(1), megabytes: +(bytes.length / 1e6).toFixed(2), width: m.width, height: m.height,
+    unlikeThePage: garbled, video: out, seconds: +m.seconds.toFixed(1), megabytes: +(bytes.length / 1e6).toFixed(2), width: m.width, height: m.height,
     framesPerSecond: +fps.toFixed(1), soundPeak: +peak.toFixed(3), steps: captions.length, captions: [`${base}.srt`, `${base}.vtt`],
     poster: `${base}.poster.png`, frames, warnings,
     stillToDo: 'Open every frame: no private data, tokens, emails or real customers may be visible.',

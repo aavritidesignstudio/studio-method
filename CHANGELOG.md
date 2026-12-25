@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.32 · 2026-12-26
+- **studio-site 0.3.1 · guided-demo:** lessons from the first real film: `--scale` for readable text, `drag`, `do` and `setup`, how to film a tour built into a product, and a check of the film against the real page at every step (a first take had good numbers and a garbled picture).
+
 ## 0.2.31 · 2026-12-26
 - **studio-site 0.3.0 · new skill guided-demo:** a spoken guided tour built into a product (practice copy, look around then one real job), performed live and recorded as a captioned tutorial video; `record-demo.mjs` records from a hidden Chrome, silent on the speakers, and checks the file.
 
