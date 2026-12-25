@@ -438,3 +438,13 @@
 **Rule:** Supabase's API returns at most its max rows setting (1,000 by default) whatever `limit` asks for, with no error. Read bigger lists in pages, ordered by a unique column.
 **Why:** Example (WowTodo): admin code asked for 5,000 to 50,000 rows in many places; past 1,000 people, lists, counts and send audiences would have been quietly short.
 **How to apply:** Page once in the shared read helper (`limit` + `offset` until a short page), give every such read an `order` on a unique key, and include functions that return rows. Search for `limit=` values above the cap.
+
+### Split code loads itself in the background, and any wait is visible
+**Rule:** When code is split out of a page, the first screen shows at once and the rest then loads by itself in the background, one piece at a time. The user should not meet a delay; if they click before a piece has arrived, show at once that it is loading, and offer "Try again" if it fails.
+**Why:** Example (Kissago): the owner accepted a lighter story page only if later clicks did not feel slower. The first background queue also delayed a large visible picture by about 3.5 s on a slow connection, until it was made to wait for pictures.
+**How to apply:** Queue loaders at idle, hold them while a visible image is still arriving (with a time cap), retry once, and skip them when Data Saver is on. Open the frame on click and show a spinner after ~150 ms. Load code that spends money or credits before anything is charged. Check on a slow connection and offline, clicking before the load finishes. If splitting saves little, stop splitting.
+
+### A late-loaded dialog needs its own loading state (Next.js)
+**Rule:** Never render a `next/dynamic` component without a `loading` option (or its own `<Suspense>`) inside a page that is already showing. Its first render can suspend up to the route's `loading.tsx` and blank the whole page, even when the code was preloaded.
+**Why:** Example (Kissago): switching between tool tabs flashed the entire page the first time each tool opened. It looked like a reload, and preloading did not fix it.
+**How to apply:** Give each late-loaded dialog a frame of the same size with a spinner, and let related tools share one frame so switching never moves it. Test the first open of each one after a fresh load; a second open hides the problem.

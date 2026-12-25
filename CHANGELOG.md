@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.30 · 2026-12-25
+- **studio-core 0.1.40 · playbook:** rules "Split code loads itself in the background, and any wait is visible" and "A late-loaded dialog needs its own loading state (Next.js)".
+
 ## 0.2.29 · 2026-12-24
 - **studio-core 0.1.39 · playbook:** rules "Retire a feature behind one switch the server obeys too", "Confirm email on, even with Google-only sign-in (Supabase)" and "A list limit above the server's row cap is cut silently (Supabase)".
 - **IDEAS:** closed-test-kit.
